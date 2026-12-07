@@ -12,7 +12,7 @@ public class Appointment {
 	
 	public Appointment(int appointmentId, String appointmentDate, String appointmentTime, Doctor doctor, Patient patient) {
 		this.appointmentId = appointmentId;
-		this.appointmentDate = appointmentTime;
+		this.appointmentDate = appointmentDate;
 		this.appointmentTime = appointmentTime;
 		this.doctor = doctor;
 		this.patient = patient;

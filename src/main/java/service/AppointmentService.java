@@ -10,6 +10,10 @@ import model.Appointment;
 import model.Doctor;
 import model.Patient;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+
 @Component
 public class AppointmentService {
 
@@ -40,47 +44,103 @@ public class AppointmentService {
             return false;
         }
 
-        return doctor.isAvailable();
+       LocalDate today = LocalDate.now();
+       LocalTime now = LocalTime.now();
+       
+       for(Appointment a: appointments) {
+    	   if(a.getDoctor().getDoctorId() == doctorId) {
+    		   LocalDate appointmentDate = LocalDate.parse(a.getAppointmentDate());
+    		   LocalTime startTime = LocalTime.parse(a.getAppointmentTime());
+    		   LocalTime endTime = startTime.plusMinutes(60); 
+    		   if(appointmentDate.equals(today) && now.isAfter(startTime) && now.isBefore(endTime)) {
+                   return false;
+               }
+    	   }
+       }
+       return true;
     }
 
-    public Appointment bookAppointment(int doctorId, int patientId,String date,String time) {
+    public Appointment bookAppointment(int doctorId, int patientId, String date, String time) {
     	Doctor doctor = doctorService.getDoctorById(doctorId);
-    	Patient patient = patientService.getPatientById(patientId);
+        Patient patient = patientService.getPatientById(patientId);
 
-        if (doctor == null) {
-            System.out.println("Doctor not found!");
+        if (doctor == null || patient == null) {
             return null;
         }
 
-        if (patient == null) {
-            System.out.println("Patient not found!");
-            return null;
-        }
+        try {
+            LocalDate appointmentDate = LocalDate.parse(date);
+            LocalTime appointmentTime = LocalTime.parse(time);
 
-        if (!doctor.isAvailable()) {
-            System.out.println("Doctor is not available!");
-            return null;
-        }
+            LocalTime appointmentEnd = appointmentTime.plusMinutes(60);
 
-        for (Appointment a : appointments) {
-            if (a.getDoctor().getDoctorId() == doctorId && a.getAppointmentDate().equals(date) && a.getAppointmentTime().equals(time)) {
-                System.out.println(
-                    "Doctor already has an appointment at this time!"
-                );
-
+            if (appointmentDate.isBefore(LocalDate.now())) {
+                System.out.println("Cannot book a past appointment!");
                 return null;
             }
+
+            for (Appointment a : appointments) {
+
+                if (a.getDoctor().getDoctorId() == doctorId && a.getAppointmentDate().equals(date)) {
+                    LocalTime existingStart = LocalTime.parse(a.getAppointmentTime());
+                    LocalTime existingEnd = existingStart.plusMinutes(60);
+
+                    boolean overlaps = appointmentTime.isBefore(existingEnd) && appointmentEnd.isAfter(existingStart);
+
+                    if(overlaps){
+                        System.out.println("Doctor already has an overlapping appointment!");
+                        return null;
+                    }
+                }
+            }
+
+            Appointment appointment = new Appointment(appointmentCounter++, date, time, doctor, patient);
+
+            appointments.add(appointment);
+
+            System.out.println("Appointment booked successfully!");
+
+            return appointment;
+
+        } catch (DateTimeParseException e) {
+
+            System.out.println("Invalid date or time format!");
+            return null;
         }
+    }
+    
+    public boolean isDoctorAvailableAt(int doctorId, String date, String time) {
 
-        Appointment appointment = new Appointment(appointmentCounter++, date, time, doctor, patient);
+        try {
+            LocalDate requestedDate = LocalDate.parse(date);
+            LocalTime requestedStart = LocalTime.parse(time);
+            LocalTime requestedEnd = requestedStart.plusMinutes(60);
 
-        appointments.add(appointment);
+            for (Appointment a : appointments) {
 
-        doctor.setAvailable(false);
+                if (a.getDoctor().getDoctorId() == doctorId && a.getAppointmentDate().equals(date)) {
+                    LocalTime existingStart = LocalTime.parse(a.getAppointmentTime());
+                    LocalTime existingEnd = existingStart.plusMinutes(60);
+                    boolean overlaps = requestedStart.isBefore(existingEnd) && requestedEnd.isAfter(existingStart);
 
-        System.out.println("Appointment booked successfully!");
+                    if(overlaps){
+                        return false;
+                    }
+                }
+            }
+            
+            if (requestedDate.isBefore(LocalDate.now())) {
+                return false;
+            }
 
-        return appointment;
+            if (requestedDate.equals(LocalDate.now()) && !requestedStart.isAfter(LocalTime.now())) {
+                return false;
+            }
+            return true;
+
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 
     public List<Appointment> getAllAppointments() {
