@@ -1,0 +1,14 @@
+controller\AppointmentController.class
+config\WebConfig.class
+controller\DoctorController.class
+config\Main.class
+config\AppConfig.class
+model\Patient.class
+service\DoctorService.class
+service\AppointmentService.class
+config\WebInitializer.class
+controller\PatientController.class
+model\Appointment.class
+dto\AppointmentRequest.class
+service\PatientService.class
+model\Doctor.class

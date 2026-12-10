@@ -4,11 +4,8 @@ package service;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
-
 import model.Doctor;
 
-@Component
 public class DoctorService {
 
     private List<Doctor> doctors = new ArrayList<>();
@@ -16,7 +13,6 @@ public class DoctorService {
     private int doctorCounter = 101;
 
     public DoctorService() {
-
     }
 
     public Doctor addDoctor(Doctor doctor) {
